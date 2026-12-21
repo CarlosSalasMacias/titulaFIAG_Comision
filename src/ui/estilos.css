@@ -75,3 +75,54 @@ button:focus-visible, select:focus-visible { outline: 3px solid #7fc79a; outline
 }
 .campo-ant { display: flex; flex-direction: column; gap: .3rem; margin: .8rem 0; }
 .campo-ant[hidden] { display: none; }
+
+/* ---- Herramienta de la Comisión ---- */
+.campo-texto { width: 100%; padding: .45rem .55rem; font: inherit; border: 1px solid var(--borde); border-radius: 6px; }
+textarea.campo-texto { resize: vertical; }
+.fila { display: flex; gap: .5rem; align-items: center; }
+.fila .campo-texto { flex: 1; }
+button.enlace { border: none; background: none; padding: .2rem .3rem; text-decoration: underline; color: var(--verde); }
+button[disabled] { opacity: .6; cursor: wait; }
+.casilla { display: inline-flex; gap: .35rem; align-items: baseline; margin-right: 1rem; }
+.estado.ok { background: none; border: none; padding: 0; color: var(--verde); font-weight: 600; }
+.guia { background: var(--azul-claro); border-radius: 8px; padding: .5rem .9rem; margin: .6rem 0; }
+.guia summary { cursor: pointer; font-weight: 700; color: var(--azul); }
+.guia ol { padding-left: 1.3rem; } .guia li { margin: .25rem 0; }
+.pegar { margin-top: 1rem; display: flex; flex-direction: column; gap: .4rem; align-items: flex-start; }
+.pegar .campos { width: 100%; margin: .2rem 0; }
+.lista-fuentes { padding-left: 1.2rem; }
+.autores { border: 1px solid var(--borde); border-radius: 8px; padding: .4rem .9rem .7rem; margin-bottom: .8rem; }
+.autores legend { font-weight: 700; padding: 0 .3rem; }
+.autores .casilla { display: flex; margin: .2rem 0; }
+.lista-obs { max-height: 28rem; overflow: auto; border: 1px solid var(--borde); border-radius: 8px; }
+.lista-obs:empty { display: none; }
+.obs-item { display: grid; grid-template-columns: auto 1fr; gap: .6rem; padding: .5rem .7rem; border-bottom: 1px dotted var(--borde); font-size: .93rem; }
+.obs-item input { margin-top: .3rem; }
+.resumen-veredictos { list-style: none; display: flex; gap: .5rem 1.2rem; padding: 0; flex-wrap: wrap; font-weight: 600; }
+.ver-atendida { color: var(--verde); } .ver-parcial { color: var(--ambar); } .ver-no_atendida { color: var(--rojo); }
+.ver-no_verificable { color: var(--azul); } .ver-sin_evaluar { color: #5a6a60; }
+.obs { border: 1px solid var(--borde); border-left-width: 6px; border-radius: 6px; padding: .6rem .9rem; margin: .8rem 0; }
+.ver-borde-atendida { border-left-color: #2e9d57; } .ver-borde-parcial { border-left-color: #c98a00; } .ver-borde-no_atendida { border-left-color: var(--rojo); }
+.ver-borde-no_verificable { border-left-color: var(--azul); } .ver-borde-sin_evaluar { border-left-color: #9aa59e; }
+.obs-cab { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; margin-bottom: .3rem; }
+.obs-bloque { margin: .3rem 0; } .obs-bloque p { margin: .1rem 0 0; white-space: pre-wrap; }
+.obs-rotulo { display: block; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #4a5a50; }
+.obs-texto p { font-weight: 600; }
+.obs-respuesta { background: #f6f6f6; border-radius: 4px; padding: .2rem .5rem; }
+.obs-evaluacion { border-top: 1px dashed var(--borde); margin-top: .5rem; padding-top: .4rem; }
+.obs-veredicto { margin: .2rem 0; display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.veredicto { font-weight: 700; }
+.evidencia { margin: .4rem 0; padding: .3rem .7rem; border-left: 3px solid var(--borde); background: #fafbfa; }
+.evidencia p { margin: .1rem 0 0; font-style: italic; }
+.justificacion { margin: .3rem 0; }
+.nota-comision { width: 100%; font: inherit; font-size: .9rem; padding: .35rem .5rem; border: 1px solid var(--borde); border-radius: 6px; }
+.solo-print { display: none; }
+.separador-informes { margin: 2rem 0 .6rem; }
+.titulo-formato { font-size: 1.4rem; }
+@media print {
+  .nota-comision { display: none; }
+  .solo-print { display: block; }
+  .nota-impresa:empty { display: none; }
+  .obs-cab, .obs-bloque, .evidencia { break-inside: avoid; }
+  .separador-informes { break-before: page; }
+}

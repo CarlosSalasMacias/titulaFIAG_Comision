@@ -1,9 +1,9 @@
 {
-  "name": "titulafiag",
+  "name": "titulafiag-comision",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Revisor orientativo de anteproyectos e informes finales de titulación de la FIAG-UTM",
+  "description": "Herramienta de la Comisión de Titulación FIAG-UTM: verificación de observaciones de revisores y revisión de formato",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -13,7 +13,8 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "jszip": "^3.10.2"
+    "jszip": "^3.10.2",
+    "pdfjs-dist": "^6.5.438"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
