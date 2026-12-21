@@ -1,0 +1,41 @@
+{
+  "id": "informe_final_articulo",
+  "nombre": "Informe final - Artículo Académico-científico (solo preliminares)",
+  "tipo": "informe_final",
+  "modalidad": "articulo",
+  "alcance": "preliminares",
+  "normas": {
+    "formato": "Instructivo FIAG, Anexo 6",
+    "estructura": "Instructivo FIAG, Anexo 6; Reglamento UTM, Art. 23",
+    "portada": "Instructivo FIAG, Anexo 7"
+  },
+  "portada": {
+    "leyenda": [
+      "presentado como requisito para la obtencion del titulo"
+    ],
+    "leyendaTexto": "Presentado como requisito para la obtención del título de",
+    "tituloMaxPalabras": 20
+  },
+  "nota": "Para esta modalidad el formato del artículo lo define la revista que lo aceptó (Anexo 6); solo se revisan las páginas preliminares.",
+  "secciones": [
+    {
+      "id": "certificacion_tutor",
+      "nombre": "Certificación del tutor",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 6"
+    },
+    {
+      "id": "certificacion_tribunal",
+      "nombre": "Certificación del Tribunal de defensa",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 6"
+    },
+    {
+      "id": "constancia_aceptacion",
+      "nombre": "Constancia de aceptación del artículo",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 6"
+    }
+  ],
+  "contenido": {}
+}

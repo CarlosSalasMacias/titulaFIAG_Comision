@@ -1,0 +1,191 @@
+{
+  "id": "informe_final_proyecto",
+  "nombre": "Informe final - Proyecto de Investigación",
+  "tipo": "informe_final",
+  "modalidad": "proyecto",
+  "alcance": "completo",
+  "normas": {
+    "formato": "Instructivo FIAG, Anexo 5",
+    "estructura": "Instructivo FIAG, Anexo 5; Reglamento UTM, Art. 23",
+    "portada": "Instructivo FIAG, Anexo 7",
+    "referencias": "Instructivo FIAG, Anexo 5",
+    "contenido": "Instructivo FIAG, Anexo 5",
+    "extension": "Instructivo FIAG, Anexo 5"
+  },
+  "portada": {
+    "leyenda": [
+      "presentado como requisito para la obtencion del titulo"
+    ],
+    "leyendaTexto": "Presentado como requisito para la obtención del título de",
+    "tituloMaxPalabras": 20
+  },
+  "formato": {
+    "hoja": "A4",
+    "margenesCm": {
+      "sup": 2.5,
+      "inf": 2.5,
+      "izq": 3.5,
+      "der": 2.5
+    },
+    "fuente": "Times New Roman",
+    "tamanoPt": 12,
+    "interlineado": 1.5,
+    "justificado": true,
+    "espaciadoPt": 6,
+    "sangriaPrimeraLineaCm": 1.2,
+    "titulosPrincipales": {
+      "alineacion": "center",
+      "negrita": true,
+      "tamanoPt": 14,
+      "oracion": true
+    },
+    "subtitulos": {
+      "alineacion": "left",
+      "negrita": true,
+      "tamanoPt": 12,
+      "maxNiveles": 3
+    },
+    "referencias": {
+      "interlineado": 1,
+      "sangriaFrancesa": true
+    },
+    "paginacion": true,
+    "seccionesEnPaginaNueva": true,
+    "tablasFiguras": true,
+    "umbralCumplimiento": 0.95,
+    "toleranciaCm": 0.1
+  },
+  "extension": {
+    "totalPaginas": null,
+    "sinPortada": true
+  },
+  "secciones": [
+    {
+      "id": "certificacion_tutor",
+      "nombre": "Certificación del tutor",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "certificacion_tribunal",
+      "nombre": "Certificación del Tribunal de defensa",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "declaracion_autoria",
+      "nombre": "Declaración sobre derechos de autor",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "indice",
+      "nombre": "Índice general",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "indice_tablas",
+      "nombre": "Índice de tablas",
+      "obligatoria": true,
+      "condicion": "hayTablas",
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "indice_figuras",
+      "nombre": "Índice de figuras",
+      "obligatoria": true,
+      "condicion": "hayFiguras",
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "resumen",
+      "nombre": "Resumen y palabras clave",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "abstract",
+      "nombre": "Abstract y keywords",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "introduccion",
+      "nombre": "Introducción",
+      "obligatoria": true,
+      "paginas": {
+        "max": 3
+      },
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "objetivos",
+      "nombre": "Objetivos",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "marco_teorico",
+      "nombre": "Marco teórico (Capítulo I)",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "metodologia",
+      "nombre": "Metodología (Capítulo II)",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "resultados_discusion",
+      "nombre": "Resultados y discusión (Capítulo III)",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "conclusiones",
+      "nombre": "Conclusiones",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "recomendaciones",
+      "nombre": "Recomendaciones",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "referencias",
+      "nombre": "Referencias bibliográficas",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 5"
+    },
+    {
+      "id": "anexos",
+      "nombre": "Anexos",
+      "obligatoria": false,
+      "severidadFalta": "sugerencia",
+      "norma": "Instructivo FIAG, Anexo 5"
+    }
+  ],
+  "referencias": {
+    "minTotal": 30,
+    "pctUltimos10": 0.7,
+    "minUltimos5": 8
+  },
+  "citas": [
+    {
+      "seccion": "marco_teorico",
+      "minDistintas": 25
+    }
+  ],
+  "contenido": {
+    "objetivos": true,
+    "resumen": {
+      "maxPalabras": 300,
+      "palabrasClave": 5
+    },
+    "abstract": true
+  }
+}

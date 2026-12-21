@@ -1,0 +1,157 @@
+{
+  "id": "anteproyecto_proyecto",
+  "nombre": "Anteproyecto - Proyecto de Investigación",
+  "tipo": "anteproyecto",
+  "modalidad": "proyecto",
+  "alcance": "completo",
+  "normas": {
+    "formato": "Instructivo FIAG, Anexo 2",
+    "estructura": "Instructivo FIAG, Anexo 2; Reglamento UTM, Art. 16",
+    "portada": "Instructivo FIAG, Anexo 4",
+    "referencias": "Instructivo FIAG, Anexo 2",
+    "contenido": "Instructivo FIAG, Anexo 2",
+    "extension": "Instructivo FIAG, Anexo 2"
+  },
+  "portada": {
+    "leyenda": [
+      "anteproyecto de trabajo de titulacion"
+    ],
+    "leyendaTexto": "Anteproyecto de Trabajo de titulación",
+    "tituloMaxPalabras": 20
+  },
+  "formato": {
+    "hoja": "A4",
+    "margenesCm": {
+      "sup": 2.5,
+      "inf": 2.5,
+      "izq": 2.5,
+      "der": 2.5
+    },
+    "fuente": "Times New Roman",
+    "tamanoPt": 12,
+    "interlineado": 1.5,
+    "justificado": true,
+    "espaciadoPt": 6,
+    "sangriaPrimeraLineaCm": null,
+    "titulosPrincipales": {
+      "alineacion": "left",
+      "negrita": true,
+      "tamanoPt": 14,
+      "oracion": true
+    },
+    "subtitulos": null,
+    "referencias": {
+      "interlineado": 1,
+      "sangriaFrancesa": true
+    },
+    "paginacion": false,
+    "seccionesEnPaginaNueva": false,
+    "tablasFiguras": false,
+    "umbralCumplimiento": 0.95,
+    "toleranciaCm": 0.1
+  },
+  "extension": {
+    "totalPaginas": {
+      "min": 9,
+      "max": 12
+    },
+    "sinPortada": true
+  },
+  "secciones": [
+    {
+      "id": "introduccion",
+      "nombre": "Introducción/Antecedentes",
+      "obligatoria": true,
+      "paginas": {
+        "min": 1,
+        "max": 2
+      },
+      "norma": "Instructivo FIAG, Anexo 2"
+    },
+    {
+      "id": "formulacion_problema",
+      "nombre": "Formulación del problema",
+      "obligatoria": true,
+      "paginas": {
+        "min": 0.3,
+        "max": 0.8,
+        "aprox": 0.5
+      },
+      "norma": "Instructivo FIAG, Anexo 2"
+    },
+    {
+      "id": "justificacion",
+      "nombre": "Justificación",
+      "obligatoria": true,
+      "paginas": {
+        "min": 0.3,
+        "max": 0.8,
+        "aprox": 0.5
+      },
+      "norma": "Instructivo FIAG, Anexo 2"
+    },
+    {
+      "id": "objetivos",
+      "nombre": "Objetivos",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 2"
+    },
+    {
+      "id": "marco_teorico",
+      "nombre": "Marco teórico",
+      "obligatoria": true,
+      "paginas": {
+        "min": 3
+      },
+      "norma": "Instructivo FIAG, Anexo 2"
+    },
+    {
+      "id": "metodologia",
+      "nombre": "Metodología",
+      "obligatoria": true,
+      "paginas": {
+        "min": 2,
+        "max": 3
+      },
+      "norma": "Instructivo FIAG, Anexo 2"
+    },
+    {
+      "id": "resultados_esperados",
+      "nombre": "Resultados esperados",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 2"
+    },
+    {
+      "id": "cronograma",
+      "nombre": "Cronograma de trabajo",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 2"
+    },
+    {
+      "id": "referencias",
+      "nombre": "Referencias bibliográficas",
+      "obligatoria": true,
+      "norma": "Instructivo FIAG, Anexo 2"
+    }
+  ],
+  "referencias": {
+    "minTotal": 15,
+    "pctUltimos10": 0.7,
+    "minUltimos5": null
+  },
+  "citas": [
+    {
+      "seccion": "introduccion",
+      "minDistintas": 5
+    },
+    {
+      "seccion": "marco_teorico",
+      "minDistintas": 12,
+      "minUltimos5": 5
+    }
+  ],
+  "contenido": {
+    "objetivos": true,
+    "revistas": null
+  }
+}

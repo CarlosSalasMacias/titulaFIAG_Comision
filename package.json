@@ -1,0 +1,28 @@
+{
+  "name": "titulafiag-comision",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Herramienta de la Comisión de Titulación FIAG-UTM: verificación de observaciones de revisores y revisión de formato",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "fixtures": "tsx tests/generador/generar.ts",
+    "test": "tsx tests/generador/generar.ts && vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "jszip": "^3.10.2",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@xmldom/xmldom": "^0.9.12",
+    "docx": "^9.18.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
