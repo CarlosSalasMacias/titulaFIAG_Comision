@@ -6,7 +6,8 @@ const K_MODELO = 'titulafiag-comision.gemini.modelo';
 
 export interface ConfigIA {
   /** clave y modelo si la IA está lista para usarse; null si no */
-  obtener(): { clave: string; modelo: string } | null;
+  /** `modelos`: el elegido primero y luego hasta dos alternativas por si falla */
+  obtener(): { clave: string; modelo: string; modelos: string[] } | null;
   elemento: HTMLElement;
 }
 
@@ -17,6 +18,7 @@ const escribirLS = (k: string, v: string | null): void => { try { if (v === null
 export function tarjetaClaveIA(): ConfigIA {
   const guardada = leerLS(K_CLAVE);
   let validada = false;
+  let disponibles: string[] = [];
   const input = h('input', { type: 'password', id: 'clave-ia', autocomplete: 'off', spellcheck: 'false', placeholder: 'Pegue aquí su clave de Google AI Studio', class: 'campo-texto' });
   input.value = guardada;
   const recordar = h('input', { type: 'checkbox', id: 'recordar-clave' });
@@ -52,6 +54,7 @@ export function tarjetaClaveIA(): ConfigIA {
       const previo = leerLS(K_MODELO);
       selModelo.replaceChildren(...modelos.map((m) => h('option', { value: m.id }, `${m.nombre} (${m.id})`)));
       selModelo.value = modelos.some((m) => m.id === previo) ? previo : modelos[0].id;
+      disponibles = modelos.map((m) => m.id);
       selModelo.disabled = false;
       validada = true;
       guardar();
@@ -81,7 +84,7 @@ export function tarjetaClaveIA(): ConfigIA {
       h('li', {}, 'Pulse el botón «Create API key» (Crear clave de API). Si le pide elegir un proyecto, acepte el que aparece o cree uno nuevo.'),
       h('li', {}, 'Copie la clave que aparece (una cadena larga de letras y números).'),
       h('li', {}, 'Vuelva aquí, péguela en el recuadro y pulse «Probar clave». Si aparece la lista de modelos, ya está lista.')),
-    h('p', {}, h('strong', {}, '¿Cuesta dinero? '), 'No, mientras no active la facturación en Google. Sin facturación, Google la deja en el nivel gratuito, con un límite de consultas por minuto y por día (puede verlo en AI Studio). Una revisión usa pocas consultas. Si alguna vez llega al límite, espere unos minutos o vuelva a intentarlo al día siguiente.'),
+    h('p', {}, h('strong', {}, '¿Cuesta dinero? '), 'No, mientras no active la facturación en Google. Sin facturación, Google la deja en el nivel gratuito, con un límite de consultas por minuto y por día (puede verlo en AI Studio). Una revisión usa pocas consultas. Si alguna vez llega al límite, o si Google está saturado, la herramienta reintenta y prueba otro modelo; si aun así no responde, el informe sale igual con esas observaciones como «Pendiente de decisión».'),
     h('p', {}, h('strong', {}, '¿Dónde queda mi clave? '), 'Solo en este navegador (si marca «Recordar»). Esta página no tiene servidor: la clave va directamente de su navegador a Google. No comparta su clave con otras personas; si cree que alguien la vio, bórrela en AI Studio y cree otra.'));
 
   const elemento = h('section', { class: 'tarjeta no-print', 'aria-labelledby': 'tit-ia' },
@@ -99,6 +102,12 @@ export function tarjetaClaveIA(): ConfigIA {
 
   return {
     elemento,
-    obtener: () => (validada && input.value.trim() && selModelo.value ? { clave: input.value.trim(), modelo: selModelo.value || MODELO_PREDETERMINADO } : null),
+    obtener: () => {
+      if (!validada || !input.value.trim() || !selModelo.value) return null;
+      const modelo = selModelo.value || MODELO_PREDETERMINADO;
+      // alternativas del nivel gratuito (sin modelos Pro), en el orden de preferencia de la lista
+      const alternativas = disponibles.filter((m) => m !== modelo && !/pro/i.test(m)).slice(0, 2);
+      return { clave: input.value.trim(), modelo, modelos: [modelo, ...alternativas] };
+    },
   };
 }
