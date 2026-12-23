@@ -124,3 +124,55 @@ describe('casos de un segundo anteproyecto real', () => {
     expect(ids).toEqual(expect.arrayContaining(['refs.apa_etal', 'refs.repetidas', 'refs.orden']));
   });
 });
+
+describe('casos de una tesis de café (versión abreviada)', () => {
+  const titulo2l = (a: string, b: string, extra = '') => `<w:p><w:pPr><w:pStyle w:val="Ttulo1"/><w:pageBreakBefore/>${extra}</w:pPr><w:r><w:t>${a}</w:t></w:r><w:r><w:br/><w:t>${b}</w:t></w:r></w:p>`;
+  const membrete = (lr: boolean) => `<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/></w:rPr>${lr ? '<w:lastRenderedPageBreak/>' : ''}<w:t>Universidad Técnica De Manabí</w:t></w:r></w:p>`
+    + p('Facultad De Ingenierías Agroambientales', '<w:jc w:val="center"/>', '<w:b/>');
+
+  it('«Capítulo II» y el nombre separados por un salto de línea en el mismo título', async () => {
+    const doc = await leer(PORTADA_INF + titulo2l('Capítulo I', 'Marco teórico') + p(PROSA) + titulo2l('Capítulo II', 'Metodología') + p(PROSA));
+    const r = revisar(doc, informe, { anioActual: 2026 });
+    expect(r.verificaciones.find((v) => v.id === 'estructura.metodologia')?.ok).toBe(true);
+  });
+
+  it('membrete institucional sobre el título: la página empieza en el membrete; sus líneas no son títulos en formato «Título»', async () => {
+    const cuerpo = PORTADA_INF + p('Texto de la portada.') + membrete(true) + p('Dedicatoria', '<w:pStyle w:val="Ttulo1"/>') + p('A mi familia por su apoyo durante toda la carrera universitaria.')
+      + p('Guillén Ramírez Ítalo Hernán', '', '<w:b/>') + membrete(false) + p('Agradecimiento', '<w:pStyle w:val="Ttulo1"/>') + p('A mis docentes por su guía durante toda la carrera universitaria.')
+      + p('Introducción', H1) + p(PROSA);
+    const r = revisar(await leer(cuerpo), informe, { anioActual: 2026 });
+    const pn = r.hallazgos.find((x) => x.id === 'formato.pagina_nueva')?.mensaje ?? '';
+    expect(pn).not.toContain('Dedicatoria');
+    expect(pn).toContain('Agradecimiento'); // su membrete no empieza página
+    expect(r.hallazgos.find((x) => x.id === 'formato.titulos_mayusculas')?.mensaje ?? '').not.toMatch(/Facultad|Guillén/);
+  });
+
+  it('sigla declarada en una cita: «(Instituto Nacional de Investigaciones Agropecuarias [INIAP], 2015)» y luego «(INIAP, 2015)»', async () => {
+    const texto = p('Introducción', H1) + p('Acawa se evaluó en Manabí (Instituto Nacional de Investigaciones Agropecuarias [INIAP], 2015).') + p('El material fue registrado en La Teodomira (INIAP, 2015).');
+    const doc = await leer(PORTADA_ANT + texto + p('Referencias bibliográficas', H1) + p('Instituto Nacional de Investigaciones Agropecuarias. (2015). Informe técnico anual 2015. Portoviejo.'));
+    const ids = revisar(doc, anteproyecto, { anioActual: 2026 }).hallazgos.map((x) => x.id);
+    expect(ids).not.toContain('citas.sin_referencia');
+    expect(ids).not.toContain('citas.sin_cita');
+  });
+
+  it('título dividido en dos párrafos', async () => {
+    const doc = await leer(PORTADA_INF + p('Dedicatoria', H1) + p('A mi familia.') + p('Certificación del Tribuna', H1) + p('l de defensa', '<w:pStyle w:val="Ttulo1"/>') + p('Texto de la certificación del tribunal.'));
+    const r = revisar(doc, informe, { anioActual: 2026 });
+    expect(r.hallazgos.find((x) => x.id === 'formato.titulo_partido')?.mensaje).toContain('«Certificación del Tribuna» + «l de defensa»');
+  });
+});
+
+describe('anteproyecto con rótulos de objetivos en negrita', () => {
+  it('«Objetivos» seguido de «Objetivo general» (todos en negrita, 14 pt): se identifican los objetivos y no es un título partido', async () => {
+    const t14 = '<w:b/><w:sz w:val="28"/>';
+    const cuerpo = PORTADA_ANT + p('Justificación', '', t14) + p(PROSA)
+      + p('Objetivos', '', t14) + p('Objetivo general', '', t14) + p('Analizar la abundancia de microplásticos en sedimentos de la playa de Crucita.')
+      + p('Objetivos específicos', '', t14) + p('Determinar la abundancia de microplásticos en los sedimentos.') + p('Caracterizar morfológicamente los microplásticos.')
+      + p('Marco teórico', '', t14) + p(PROSA);
+    const r = revisar(await leer(cuerpo), anteproyecto, { anioActual: 2026 });
+    const ids = r.hallazgos.map((x) => x.id);
+    expect(ids).not.toContain('contenido.objetivos');
+    expect(ids).not.toContain('formato.titulo_partido');
+    expect(r.verificaciones.find((v) => v.id === 'contenido.objetivos')?.ok).toBe(true);
+  });
+});

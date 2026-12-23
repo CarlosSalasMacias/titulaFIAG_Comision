@@ -1,6 +1,6 @@
 import { MAX_EJEMPLOS, TOLERANCIA_ESPACIADO_PT, TOLERANCIA_INTERLINEADO } from '../config';
 import { coincideSinonimo, esTOC, RE_CAPTION, type Titulo } from '../lector/segmentar';
-import { clasificarMayusculas, normalizar } from '../lector/texto';
+import { clasificarMayusculas, contarPalabras, normalizar } from '../lector/texto';
 import { todosLosSinonimos } from '../perfiles';
 import type { Parrafo } from '../lector/tipos';
 import { ubicacion, parrafosCuerpo, type Contexto } from './contexto';
@@ -209,7 +209,9 @@ function formatoTitulos(ctx: Contexto): Verificacion[] {
 
   // Mayúsculas en títulos (oración)
   if (tp.oracion) {
-    const todos = ctx.est.titulos.filter((t) => !t.esEtiquetaCapitulo && t.parrafo.idx >= ctx.est.finPortada && t.nivel <= 3);
+    // En las preliminares, una línea en negrita que no es una sección (membrete, nombre bajo una firma) no es un título
+    const todos = ctx.est.titulos.filter((t) => !t.esEtiquetaCapitulo && t.parrafo.idx >= ctx.est.finPortada && t.nivel <= 3
+      && (t.origen !== 'negrita' || ctx.principales.has(t) || t.parrafo.idx >= ctx.inicioCuerpo));
     const hsM: Hallazgo[] = [];
     // Una sola palabra en mayúsculas suele ser una sigla («TULSMA»); solo se marca si es el nombre de una sección («RESUMEN»)
     const sinonimos = todosLosSinonimos();
@@ -332,6 +334,7 @@ function inicioNuevaPagina(ctx: Contexto, p: Parrafo): boolean {
   // Word registró al guardar que el título quedó al inicio de una página (p. ej. empujado con párrafos vacíos)
   if (p.paginaRenderizadaAlInicio) return true;
   let i = p.idx - 1;
+  let membrete = 0;
   if (i < 0) return true;
   // sección nueva (tipo != continuous) que empieza en este párrafo
   const prev = secciones.findIndex((s) => s.ultimoParrafo === i);
@@ -342,10 +345,33 @@ function inicioNuevaPagina(ctx: Contexto, p: Parrafo): boolean {
     if (q.contieneSaltoPagina) return true;
     const finSec = secciones.findIndex((s) => s.ultimoParrafo === i);
     if (finSec >= 0 && secciones[finSec + 1] && secciones[finSec + 1].tipo !== 'continuous') return true;
-    if (q.texto.trim() || q.tieneImagen) return false;
+    if (q.texto.trim() || q.tieneImagen) {
+      // Membrete institucional sobre el título («Universidad Técnica de Manabí / Facultad…», con o sin logo): líneas cortas centradas;
+      // cuenta como inicio de página si el membrete empieza la página
+      if (membrete < 3 && q.alineacion === 'center' && contarPalabras(q.texto) <= 8 && !/[.:;]$/.test(q.texto.trim())) {
+        if (q.saltoPaginaAntes || q.paginaRenderizadaAlInicio) return true;
+        membrete++; i--; continue;
+      }
+      return false;
+    }
     i--;
   }
   return true;
+}
+
+/** Un título principal escrito en dos párrafos seguidos («Certificación del Tribuna» + «l de defensa»). */
+function titulosPartidos(ctx: Contexto): Verificacion {
+  const norma = ctx.perfil.normas.formato;
+  const lista = ctx.est.titulos.filter((t) => ctx.principales.has(t) && !t.esEtiquetaCapitulo && t.parrafo.idx > ctx.est.finPortada);
+  const partidos: [Titulo, Titulo][] = [];
+  for (let i = 1; i < lista.length; i++) {
+    const a = lista[i - 1]; const b = lista[i];
+    if (b.parrafo.idx === a.parrafo.idx + 1 && a.nivel === b.nivel && a.parrafo.estiloNombre === b.parrafo.estiloNombre) partidos.push([a, b]);
+  }
+  return verificacion('formato.titulo_partido', CAT, 'Cada título en un solo párrafo', norma, partidos.length ? [hallazgo('formato.titulo_partido', 'sugerencia',
+    `${partidos.length === 1 ? 'Un título parece estar dividido' : `${partidos.length} títulos parecen estar divididos`} en dos párrafos: ${partidos.slice(0, 3).map(([a, b]) => `«${a.parrafo.texto.trim()}» + «${b.parrafo.texto.trim()}»`).join('; ')}.`, norma,
+    'Una las dos líneas en un solo párrafo (borre el salto de párrafo entre ellas). Así el título aparece completo en el índice.',
+    { ubicacion: ubicacion(ctx, partidos[0][0].parrafo), ejemplos: partidos.slice(1, 5).map(([a]) => ubicacion(ctx, a.parrafo)) })] : []);
 }
 
 function seccionesNuevaPagina(ctx: Contexto): Verificacion {
@@ -543,6 +569,7 @@ export function reglasFormato(ctx: Contexto): Verificacion[] {
   v.push(numeracionTitulos(ctx));
   if (f.paginacion) v.push(...paginacion(ctx));
   if (f.seccionesEnPaginaNueva) v.push(seccionesNuevaPagina(ctx));
+  v.push(titulosPartidos(ctx));
   if (f.tablasFiguras) v.push(...tablasFiguras(ctx));
   if (f.paginacion && ctx.perfil.secciones.some((x) => x.id === 'anexos')) v.push(...anexos(ctx));
   return v;
