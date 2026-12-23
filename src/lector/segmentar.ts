@@ -22,7 +22,7 @@ export interface Estructura {
 
 export const RE_CAPTION = /^\s*(tabla|figura|ilustraci[oó]n|gr[aá]fico|gr[aá]fica|cuadro)\s+(\d+)/i;
 const RE_ETIQ_CAP = /^\s*cap[ií]tulo\s+([ivxlc]+|\d+)\s*[.:\-–—]?\s*$/i;
-const RE_PREF_CAP = /^\s*cap[ií]tulo\s+([ivxlc]+|\d+)\s*[.:\-–—]\s*/i;
+const RE_PREF_CAP = /^\s*cap[ií]tulo\s+([ivxlc]+|\d+)(?:\s*[.:\-–—]\s*|\s+(?=\p{L}))/iu; // «Capítulo II» y salto de línea antes del nombre
 const RE_NUM = /^\s*(\d+(?:\.\s?\d+)*)\.?\s+(?=\S)/; // tolera un espacio de más: «3. 5.»
 
 /** «TOC Heading» / «Encabezado de TDC» / «TtuloTDC»: estilo del título de un índice. */

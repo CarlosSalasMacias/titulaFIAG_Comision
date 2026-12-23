@@ -4,7 +4,7 @@ import { analizarEntrada, citaCoincide, extraerCitas, type Cita, type EntradaRef
 import type { Hallazgo, Verificacion } from './tipos';
 import { fmtPct, hallazgo, verificacion } from './util';
 import type { Parrafo } from '../lector/tipos';
-import { sinTildes } from '../lector/texto';
+import { normalizar, sinTildes } from '../lector/texto';
 
 const CAT = 'Referencias' as const;
 
@@ -123,15 +123,26 @@ export function reglasReferencias(ctx: Contexto): Verificacion[] {
   const textoPs = ctx.doc.parrafos.filter((q) => q.idx >= ctx.est.finPortada && q.idx < refIdx && q.idx < anexIdx && !q.enTabla);
   const todas = citasDeParrafos(textoPs);
   const dist = distintas(todas);
+  // Siglas declaradas en una cita: «(Instituto Nacional de Investigaciones Agropecuarias [INIAP], 2015)» permite luego «(INIAP, 2015)»
+  const declaradas = new Map<string, string>();
+  for (const c of todas) {
+    const m = /^(.+?)\s*\[([^\]]+)\]/.exec(c.original.replace(/^\(|\)$/g, ''));
+    if (m) declaradas.set(normalizar(m[2]).trim(), normalizar(m[1]).trim());
+  }
+  const coincide = (c: Cita, e: EntradaRef): boolean => {
+    if (citaCoincide(c, e)) return true;
+    const nombre = declaradas.get(c.sigla ?? c.clave) ?? declaradas.get(c.clave);
+    return !!nombre && citaCoincide({ ...c, clave: nombre, sigla: undefined, otros: undefined }, e);
+  };
 
   if (!sinLista) {
-    const huerfanas = dist.filter((c) => !entradas.some((x) => citaCoincide(c, x.e)));
+    const huerfanas = dist.filter((c) => !entradas.some((x) => coincide(c, x.e)));
     res.push(verificacion('citas.sin_referencia', CAT, 'Toda cita del texto tiene su referencia', norma, huerfanas.length ? [hallazgo('citas.sin_referencia', 'importante',
       `${huerfanas.length} cita(s) del texto no aparecen en la lista de referencias: ${huerfanas.slice(0, 8).map((c) => `(${c.original})`).join(', ')}.`, norma,
       'Agregue la referencia completa a la lista o corrija el apellido/año de la cita si hay un error de digitación.',
       { ubicacion: (() => { const q = textoPs.find((t) => t.texto.includes(huerfanas[0].original)); return q ? ubicacion(ctx, q) : undefined; })() })] : [], { detalle: `${dist.length} citas distintas` }));
 
-    const sinCita = entradas.filter((x) => !dist.some((c) => citaCoincide(c, x.e)));
+    const sinCita = entradas.filter((x) => !dist.some((c) => coincide(c, x.e)));
     res.push(verificacion('citas.sin_cita', CAT, 'Toda referencia está citada en el texto', norma, sinCita.length ? [hallazgo('citas.sin_cita', 'importante',
       `${sinCita.length} referencia(s) de la lista no se citan en el texto (p. ej. «${sinCita[0].e.texto.slice(0, 50)}…»). Solo deben incluirse las referencias citadas.`, norma,
       'Cite cada referencia en el texto (Autor, año) o elimínela de la lista. Si se cita pero aparece aquí, revise que el apellido y el año coincidan exactamente.',
