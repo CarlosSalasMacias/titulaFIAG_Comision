@@ -135,10 +135,62 @@ describe('cliente Gemini (simulado)', () => {
       ] }) }] } }] });
     });
     const obs = ['O1', 'O2', 'O3'].map((id) => ({ id, origen: 'informe' as const, fuente: 'x', autor: null, texto: 'Indique el cantón', incluir: true }));
-    const { evaluaciones } = await evaluarConIA('k', 'm', obs, parrafos, [], () => {}, { f: f as unknown as typeof fetch });
+    const { evaluaciones } = await evaluarConIA('k', ['m'], obs, parrafos, [], () => {}, { f: f as unknown as typeof fetch });
     expect(evaluaciones[0].citaVerificada).toBe(true);
     expect(evaluaciones[1].citaVerificada).toBe(false);
     expect(evaluaciones[2].veredicto).toBe('sin_evaluar');
+  });
+
+  it('reintenta ante un error del servidor de Google (503)', async () => {
+    let n = 0;
+    const f = vi.fn(async () => (n++ < 2
+      ? respuesta(503, { error: { code: 503, status: 'UNAVAILABLE', message: 'The model is overloaded.' } })
+      : respuesta(200, { candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] })));
+    const esperas: number[] = [];
+    const r = await generarJSON<{ ok: boolean }>('k', 'm', { sistema: 's', usuario: 'u', esquema: {}, f: f as unknown as typeof fetch, esperar: async (ms) => { esperas.push(ms); } });
+    expect(r.ok).toBe(true);
+    expect(esperas).toEqual([3000, 8000]);
+  });
+
+  const obsIA = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `O${i + 1}`, origen: 'informe' as const, fuente: 'x', autor: null, texto: 'Indique el cantón', incluir: true }));
+  const okPara = (init: RequestInit): Response => {
+    const u = (JSON.parse(String(init.body)) as { contents: { parts: { text: string }[] }[] }).contents[0].parts[0].text;
+    const ids = [...u.matchAll(/^id: (O\d+)$/gm)].map((m) => m[1]);
+    return respuesta(200, { candidates: [{ content: { parts: [{ text: JSON.stringify({ resultados: ids.map((id) => ({ id, veredicto: 'atendida', parrafos: [1], cita: '', justificacion: 'ok' })) }) }] } }] });
+  };
+
+  it('pasa al modelo alternativo si el elegido sigue fallando y continúa con él', async () => {
+    const llamados: string[] = [];
+    const f = vi.fn(async (url: string, init: RequestInit) => {
+      llamados.push(url.includes('modelo-a') ? 'a' : 'b');
+      return url.includes('modelo-a') ? respuesta(503, { error: { status: 'UNAVAILABLE' } }) : okPara(init);
+    });
+    const cambios: string[] = [];
+    const r = await evaluarConIA('k', ['modelo-a', 'modelo-b'], obsIA(20), ['Texto'], [], () => {}, {
+      f: f as unknown as typeof fetch, esperar: async () => {}, esperasServidor: [1], alCambiarModelo: (de, a) => cambios.push(`${de}>${a}`),
+    });
+    expect(r.fallo).toBeNull();
+    expect(r.modelosUsados).toEqual(['modelo-b']);
+    expect(cambios).toEqual(['modelo-a>modelo-b']);
+    expect(llamados).toEqual(['a', 'a', 'b', 'b']); // 2.º lote va directo al modelo que respondió
+    expect(r.evaluaciones.every((e) => e.veredicto === 'atendida')).toBe(true);
+  });
+
+  it('si ningún modelo responde, conserva lo evaluado y deja el resto pendiente', async () => {
+    let n = 0;
+    const f = vi.fn(async (_url: string, init: RequestInit) => (n++ === 0 ? okPara(init) : respuesta(500, { error: { status: 'INTERNAL' } })));
+    const r = await evaluarConIA('k', ['a', 'b'], obsIA(20), ['Texto'], [], () => {}, { f: f as unknown as typeof fetch, esperar: async () => {}, esperasServidor: [] });
+    expect(r.fallo).toMatch(/servidor de Google/);
+    expect(r.evaluaciones).toHaveLength(20);
+    expect(r.evaluaciones.filter((e) => e.veredicto === 'atendida')).toHaveLength(15);
+    expect(r.sinEvaluar).toBe(5);
+  });
+
+  it('una clave inválida no cambia de modelo', async () => {
+    const f = vi.fn(async () => respuesta(400, { error: { message: 'API key not valid.', status: 'INVALID_ARGUMENT' } }));
+    const r = await evaluarConIA('k', ['a', 'b'], obsIA(2), ['Texto'], [], () => {}, { f: f as unknown as typeof fetch });
+    expect(f).toHaveBeenCalledTimes(1);
+    expect(r.fallo).toMatch(/no es válida/);
   });
 
   it('acepta citas con elipsis', () => {

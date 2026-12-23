@@ -202,7 +202,7 @@ export function iniciarApp(raiz: HTMLElement): void {
       for (const f of fuentesRev) {
         if (!f.textoInforme || segmentacionIA.has(f.id)) continue;
         info(estadoObs, `Separando las observaciones de ${f.nombre} con IA…`);
-        const r = await extraerObservacionesIA(cfg.clave, cfg.modelo, f.textoInforme, { alEsperar: (s) => info(estadoObs, `Límite por minuto de Gemini alcanzado; reintentando en ${s} s…`) });
+        const r = await extraerObservacionesIA(cfg.clave, cfg.modelos, f.textoInforme, avisosEspera(estadoObs));
         segmentacionIA.set(f.id, r.map((x) => (x.ubicacion && !x.texto.includes(x.ubicacion) ? `${x.texto} (${x.ubicacion})` : x.texto)));
       }
       info(estadoObs, '✔ Informes separados con IA. Revise la lista.');
@@ -238,11 +238,15 @@ export function iniciarApp(raiz: HTMLElement): void {
         evals.set(o.id, local);
         if (cfg && !concluyente) paraIA.push(o);
       }
+      let modelosUsados: string[] = [];
       if (cfg && paraIA.length) {
-        const r = await evaluarConIA(cfg.clave, cfg.modelo, paraIA, c.parrafos, cambiosDelEstudiante(todasFuentes(), revisores),
-          (n, t) => info(estadoVer, `Consultando a Gemini (${cfg.modelo}): ${n} de ${t} observaciones…`),
-          { alEsperar: (s) => info(estadoVer, `Límite por minuto de Gemini alcanzado; reintentando en ${s} s…`) });
+        const r = await evaluarConIA(cfg.clave, cfg.modelos, paraIA, c.parrafos, cambiosDelEstudiante(todasFuentes(), revisores),
+          (n, t, m) => info(estadoVer, `Consultando a Gemini (${m}): ${n} de ${t} observaciones…`),
+          avisosEspera(estadoVer));
         for (const e of r.evaluaciones) evals.set(e.id, e);
+        modelosUsados = r.modelosUsados;
+        if (r.modelosUsados.length && r.modelosUsados[0] !== cfg.modelo) avisos.push(`El modelo elegido (${cfg.modelo}) no respondió; se usó ${r.modelosUsados.join(' y ')}.`);
+        if (r.fallo) avisos.push(`Gemini no respondió después de reintentar con ${cfg.modelos.join(', ')} (motivo: ${r.fallo.split('. ')[0].replace(/\.$/, '')}). ${r.sinEvaluar} observación(es) quedaron «Pendiente de decisión»: decida con el texto del documento o vuelva a verificar más tarde. Las comprobaciones sin IA y la revisión de formato sí están completas.`);
         if (r.truncado) avisos.push('El documento es muy extenso: a Gemini se le envió solo la primera parte (≈ 700 000 caracteres). Las observaciones sobre el final pueden figurar como no atendidas.');
       } else if (!cfg && elegidas.length) {
         avisos.push('Sin clave de IA, las observaciones de comentarios e informes quedan «Pendiente de decisión», con el pasaje del documento más relacionado como ayuda.');
@@ -250,7 +254,7 @@ export function iniciarApp(raiz: HTMLElement): void {
       const informeObs = renderInformeComision({
         archivoCorregido: c.fuente.nombre,
         fuentes: todasFuentes().filter((f) => f.rol === 'revisor' || (f.anotaciones?.comentarios.length ?? 0) > 0 || (f.anotaciones?.cambios.length ?? 0) > 0).map((f) => f.nombre),
-        observaciones: elegidas, evaluaciones: evals, modelo: cfg && paraIA.length ? cfg.modelo : null, avisos,
+        observaciones: elegidas, evaluaciones: evals, modelo: modelosUsados.length ? modelosUsados.join(' y ') : null, avisos,
       });
       const formato = selTipo.value && selMod.value
         ? renderInforme(revisar(c.doc, obtenerPerfil(selTipo.value as 'anteproyecto' | 'informe_final', selMod.value as 'proyecto' | 'articulo')), c.fuente.nombre)
@@ -312,6 +316,16 @@ function imprimir(nombre: string): void {
   document.title = `Verificación de observaciones - ${nombre.replace(/\.docx$/i, '')}`;
   window.print();
   document.title = t;
+}
+
+/** Mensajes de espera mientras Gemini reintenta o cambia de modelo. */
+function avisosEspera(el: HTMLElement): { alEsperar: (s: number, motivo: 'limite' | 'servidor') => void; alCambiarModelo: (de: string, a: string) => void } {
+  return {
+    alEsperar: (s, motivo) => info(el, motivo === 'limite'
+      ? `Límite por minuto de Gemini alcanzado; reintentando en ${s} s…`
+      : `El servidor de Google no respondió; reintentando en ${s} s…`),
+    alCambiarModelo: (de, a) => info(el, `El modelo ${de} no responde; probando con ${a}…`),
+  };
 }
 
 function error(el: HTMLElement, msg: string): void { el.className = 'estado error'; el.textContent = msg; }

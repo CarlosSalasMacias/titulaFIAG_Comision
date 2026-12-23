@@ -63,9 +63,41 @@ export interface OpcionesGenerar {
   esquema: object;
   /** reintentos ante el límite por minuto (429) */
   reintentos?: number;
-  alEsperar?: (segundos: number) => void;
+  /** esperas (s) antes de cada reintento ante errores del servidor de Google (5xx) o de conexión */
+  esperasServidor?: number[];
+  alEsperar?: (segundos: number, motivo: 'limite' | 'servidor') => void;
   f?: Fetch;
   esperar?: (ms: number) => Promise<void>;
+}
+
+/** Esperas (s) antes de reintentar cuando el servidor de Google falla (p. ej. 503 por modelo saturado). */
+export const ESPERAS_SERVIDOR = [3, 8, 20];
+
+/** Error del servidor de Google o de conexión: suele pasar solo. */
+export const esTransitorio = (e: ErrorGemini): boolean => e.estado === 0 || e.estado >= 500;
+
+/** Errores por los que conviene probar otro modelo (los de clave o permisos no se arreglan cambiando de modelo). */
+export const convieneOtroModelo = (e: unknown): boolean =>
+  e instanceof ErrorGemini && (esTransitorio(e) || e.estado === 429 || e.estado === 404 || e.estado === 200);
+
+/**
+ * Ejecuta `fn` con el primer modelo de la lista; si falla por un error que otro modelo podría evitar,
+ * prueba el siguiente. Devuelve el resultado y el modelo que respondió.
+ */
+export async function conRespaldo<T>(
+  modelos: string[], fn: (modelo: string) => Promise<T>, alCambiar?: (de: string, a: string, error: Error) => void,
+): Promise<{ valor: T; modelo: string }> {
+  let ultimo: unknown = null;
+  for (let i = 0; i < modelos.length; i++) {
+    try {
+      return { valor: await fn(modelos[i]), modelo: modelos[i] };
+    } catch (e) {
+      ultimo = e;
+      if (!convieneOtroModelo(e) || i === modelos.length - 1) throw e;
+      alCambiar?.(modelos[i], modelos[i + 1], e as Error);
+    }
+  }
+  throw ultimo;
 }
 
 /** Llama a generateContent pidiendo una respuesta JSON con el esquema dado. */
@@ -78,6 +110,7 @@ export async function generarJSON<T>(clave: string, modelo: string, o: OpcionesG
     generationConfig: { responseMimeType: 'application/json', responseSchema: o.esquema },
   };
   let intentos = o.reintentos ?? 2;
+  const esperasServidor = [...(o.esperasServidor ?? ESPERAS_SERVIDOR)];
   for (;;) {
     try {
       const datos = await pedir(`${BASE}/models/${encodeURIComponent(modelo)}:generateContent`, clave, { method: 'POST', body: JSON.stringify(cuerpo) }, f) as {
@@ -94,7 +127,13 @@ export async function generarJSON<T>(clave: string, modelo: string, o: OpcionesG
       if (e instanceof ErrorGemini && e.estado === 429 && intentos > 0) {
         intentos--;
         const s = Math.min(e.reintentarEnS ?? 30, 90);
-        o.alEsperar?.(s);
+        o.alEsperar?.(s, 'limite');
+        await esperar(s * 1000);
+        continue;
+      }
+      if (e instanceof ErrorGemini && esTransitorio(e) && esperasServidor.length) {
+        const s = esperasServidor.shift()!;
+        o.alEsperar?.(s, 'servidor');
         await esperar(s * 1000);
         continue;
       }
